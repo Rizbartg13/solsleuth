@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decideVerdict } from "../lib/analysis.js";
+import { decideVerdict, selectOhlcvCandidates } from "../lib/analysis.js";
 import { isSolanaAddress } from "../lib/solana.js";
 
 function metric(value) {
@@ -23,6 +23,41 @@ function profile(overrides = {}) {
     ...overrides,
   };
 }
+
+test("prefers an older pool with CoinGecko-listed counterpart over newer inflated pools", () => {
+  const wsol = "So11111111111111111111111111111111111111112";
+  const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const unknown = "11111111111111111111111111111112";
+  const token = (address, name, coingecko_coin_id = null) => ({
+    id: `solana_${address}`,
+    type: "token",
+    attributes: { address, name, coingecko_coin_id },
+  });
+  const pool = (address, name, createdAt, reserve, volume, base, quote) => ({
+    id: `solana_${address}`,
+    type: "pool",
+    attributes: { address, name, pool_created_at: createdAt, reserve_in_usd: String(reserve), volume_usd: { h24: String(volume) } },
+    relationships: {
+      base_token: { data: { id: `solana_${base}` } },
+      quote_token: { data: { id: `solana_${quote}` } },
+    },
+  });
+  const pools = [
+    pool("fresh-pool", "New / SOL", "2026-12-02T00:00:00Z", 8000000000, 9000000000, unknown, wsol),
+    pool("old-unlisted", "Unknown / SOL", "2026-06-01T00:00:00Z", 5000000000, 10000000000, unknown, wsol),
+    pool("old-listed", "SOL / USDC", "2026-05-01T00:00:00Z", 19000000, 70000000, wsol, usdc),
+  ];
+  const included = [
+    token(wsol, "Wrapped SOL", "wrapped-solana"),
+    token(usdc, "USD Coin", "usd-coin"),
+    token(unknown, "Unlisted token"),
+  ];
+
+  const candidates = selectOhlcvCandidates(pools, included, wsol, Date.parse("2026-12-03T00:00:00Z"));
+
+  assert.deepEqual(candidates.map((candidate) => candidate.address), ["old-listed", "old-unlisted"]);
+  assert.equal(candidates[0].counterpartyCoinGeckoId, "usd-coin");
+});
 
 test("accepts known 32-byte Solana mint addresses", () => {
   assert.equal(isSolanaAddress("So11111111111111111111111111111111111111112"), true);

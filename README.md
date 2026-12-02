@@ -8,7 +8,7 @@ SolSleuth is an evidence-linked Solana token due-diligence agent built for the L
 
 - Solana mint input validation using base58 decoding and a 32-byte public-key check; no wallet connection, signing, or transaction submission.
 - CoinGecko search for names/symbols, followed by explicit mint selection when several results match.
-- Server-only CoinGecko Onchain requests for token data, token info/holder distribution, token pools, and daily OHLCV for the highest-reserve returned pool.
+- Server-only CoinGecko Onchain requests for token data, token info/holder distribution, token pools, and daily OHLCV from age-eligible pools returned for the analyzed mint (checking included base/quote addresses when available); known CoinGecko counterparties are preferred over newly created or unlisted pools.
 - Four transparent outcomes. Missing required evidence produces an explicit `ABSTAIN`, never a fabricated zero or inferred risk score.
 - A provenance record for every metric: endpoint, parameters, fetch timestamp, response status, JSON path, and the raw response body.
 - A browser-local watchlist with manual rechecks. Alerts are emitted only for changed, sourced values; unchanged or unavailable values do not trigger change alerts.
@@ -37,7 +37,7 @@ All market requests are made server-side to `https://pro-api.coingecko.com/api/v
 - `GET /onchain/networks/solana/tokens/{mint}?include=top_pools` — token attributes, including USD price and CoinGecko's token-wide `total_reserve_in_usd` when returned.
 - `GET /onchain/networks/solana/tokens/{mint}/info` — token metadata and beta holder fields, including holder count and distribution when available.
 - `GET /onchain/networks/solana/tokens/{mint}/pools?page=1&sort=h24_volume_usd_liquidity_desc&include=base_token,quote_token,dex` — first page of pools; SolSleuth independently sorts returned records by reserve instead of assuming response order.
-- `GET /onchain/networks/solana/pools/{pool}/ohlcv/day?aggregate=1&limit=9&currency=usd&token={mint}&include_empty_intervals=true` — daily candles for a seven-day change only when enough valid data is present.
+- `GET /onchain/networks/solana/pools/{pool}/ohlcv/day?aggregate=1&limit=9&currency=usd&token={mint}&include_empty_intervals=true` — daily candles for a seven-day change. The best-ranked matching pool at least seven days old is requested first; up to two fallback pools are requested in parallel only if its history is insufficient. At least 8 valid candles spanning 6+ days are still required.
 
 Holder information is beta and may be unavailable. Top-holders enumeration is not required. Pool-page counts/aggregates are explicitly labeled as limited to the returned page. The app does not call the Analyst+-only dedicated top-holders endpoint. A CoinGecko error or plan restriction is shown in the evidence and may lead to abstention.
 
@@ -49,7 +49,7 @@ See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact thresholds, requi
 
 ## Evaluation set
 
-[`data/evaluation-set.json`](data/evaluation-set.json) contains ten public Solana mint candidates, expected review hypotheses, rationale, and an extra valid-address negative control that should abstain when it does not resolve to token data. Labels are not presented as live outputs: token liquidity and holder data change, and no API run has been performed for this checkout. Run each case through the UI after configuring a key, compare it to the expected hypothesis, and record an as-of date and sourced explanation before treating the benchmark as scored. A delisted or incomplete case must return ABSTAIN when required data is missing.
+[`data/evaluation-set.json`](data/evaluation-set.json) contains ten public Solana mint candidates, expected review hypotheses, rationale, and an extra valid-address negative control that should abstain when it does not resolve to token data. Labels remain hypotheses rather than fixed live outputs because token liquidity and holder data change. The UI fetches one case at a time and does not retain a scored run; record each mint, timestamp, verdict, missing fields, and source evidence before treating the benchmark as scored. A delisted or incomplete case must return ABSTAIN when required data is missing.
 
 ## Repository and deployment
 

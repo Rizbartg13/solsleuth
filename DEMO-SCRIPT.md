@@ -10,11 +10,11 @@
 
 ## 0:45–1:20 — Evidence-backed screen
 
-“Here is the verdict and the sourced inputs behind it: price, token-wide reserve, the highest-reserve pool returned on page one, holder count and top-ten concentration, authority and honeypot status, and seven-day OHLCV change. Every figure has an endpoint, parameters, fetch timestamp, response path, and expandable raw response. Pool-page and token-wide reserve values are kept distinct.”
+“Here is the verdict and the sourced inputs behind it: price, token-wide reserve, the largest returned pool, holder count and top-ten concentration, authority and honeypot status, and seven-day OHLCV change. For the weekly change, SolSleuth checks mature pools matching this mint, prefers a CoinGecko-listed counterparty, and requests fallback candidates in parallel only if the best candidate lacks enough history. Every figure has an endpoint, parameters, request duration, fetch timestamp, response path, and expandable raw response. Pool-page and token-wide reserve values are kept distinct.”
 
 ## 1:20–1:50 — Abstention and rules
 
-“Holder concentration is beta data and can be missing. When required market, holder, or seven-day candle evidence is unavailable, SolSleuth returns ABSTAIN rather than filling in a zero. Authority and honeypot fields are CoinGecko-reported, not independently verified here. SAFE is a narrow screen, not a security audit or an investment recommendation.”
+“Holder concentration is beta data and can be missing. When required market, holder, or seven-day candle evidence is unavailable even after checking eligible pool histories, SolSleuth returns ABSTAIN rather than filling in a zero or weakening the rule. Authority and honeypot fields are CoinGecko-reported, not independently verified here. SAFE is a narrow screen, not a security audit or an investment recommendation.”
 
 ## 1:50–2:20 — Watchlist
 

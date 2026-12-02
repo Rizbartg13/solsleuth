@@ -50,6 +50,23 @@ function timeLabel(value) {
   return value ? new Date(value).toLocaleString() : "Unknown time";
 }
 
+function durationLabel(value) {
+  return Number.isFinite(value) ? `${(value / 1000).toFixed(1)}s` : "Unavailable";
+}
+
+function sourceAnalysisLabel(analysis) {
+  if (analysis.kind === "pool-selection") {
+    const topPool = analysis.skippedLargestPool
+      ? `Highest-reserve pool ${analysis.skippedLargestPool.name || analysis.skippedLargestPool.address} excluded: created ${analysis.skippedLargestPool.poolCreatedAt} (<${analysis.requiredAgeDays}d).`
+      : "Highest-reserve pool was not excluded by the age gate.";
+    return `${analysis.candidatePoolCount} candidate(s); ${analysis.tooRecentPoolCount} pool(s) younger than ${analysis.requiredAgeDays}d skipped. ${topPool}`;
+  }
+  if (analysis.rawRowCount === undefined) {
+    return `No request: ${analysis.candidatePoolCount} candidate pools; at least ${analysis.requiredAgeDays} days of pool history required.`;
+  }
+  return `${analysis.poolName || analysis.poolAddress} · created ${analysis.poolCreatedAt || "unknown"} · ${analysis.rawRowCount} raw / ${analysis.validCandleCount} valid candles · ${analysis.spanDays}d · ${analysis.sevenDayChangeAvailable ? "sufficient history" : "insufficient history"} · peer ${analysis.counterpartyCoinGeckoId || "not catalogued"}`;
+}
+
 async function jsonResponse(response, label) {
   let data;
   try {
@@ -293,7 +310,7 @@ export default function HomePage() {
       {tab === "analysis" && result && <>
         <section className="analysis-heading">
           <div><span className="section-kicker">SCREENED TOKEN</span><h2>{result.name || result.symbol || "Unknown token"} <small>{result.symbol ? `$${result.symbol}` : ""}</small></h2><code>{result.mint}</code></div>
-          <div className="analysis-actions"><span className="freshness">Fetched {timeLabel(result.analyzedAt)}</span><button className="secondary-button" onClick={addCurrentToWatchlist} disabled={watched}>{watched ? "In watchlist" : "+ Add to watchlist"}</button></div>
+          <div className="analysis-actions"><span className="freshness">Fetched {timeLabel(result.analyzedAt)} · {durationLabel(result.analysisDurationMs)} total</span><button className="secondary-button" onClick={addCurrentToWatchlist} disabled={watched}>{watched ? "In watchlist" : "+ Add to watchlist"}</button></div>
         </section>
 
         <section className={`verdict-card verdict-${result.verdict.toLowerCase()}`}>
@@ -324,12 +341,13 @@ export default function HomePage() {
         </section>
 
         {result.selectedPool && <section className="pool-card"><div><span className="section-kicker">DEEPEST RETURNED POOL</span><h3>{result.selectedPool.name || "Unnamed pool"}</h3><code>{result.selectedPool.address}</code></div><a href="#source-pools">Inspect pool response ↗</a></section>}
+        {result.ohlcvPool && <section className="pool-card"><div><span className="section-kicker">SEVEN-DAY HISTORY POOL</span><h3>{result.ohlcvPool.name || "Unnamed pool"}</h3><code>{result.ohlcvPool.address} · created {result.ohlcvPool.poolCreatedAt || "date unavailable"}</code></div><a href={`#source-${result.ohlcvPool.selectedSourceId}`}>Inspect OHLCV evidence ↗</a></section>}
 
         <section className="sources-section">
           <div className="section-head"><div><span className="section-kicker">PROVENANCE</span><h2>CoinGecko request records</h2></div><span className="section-side">No API key is sent to the browser</span></div>
           <div className="source-list">{result.sources.map((source) => <details id={`source-${source.id}`} className="source-record" key={`${source.id}-${source.fetchedAt}`}>
             <summary><span className="source-status">{source.status || "ERR"}</span><span className="source-title">{source.id.toUpperCase()} endpoint</span><span className="source-time">{timeLabel(source.fetchedAt)}</span><span className="source-toggle">View raw response</span></summary>
-            <div className="source-meta"><div><small>ENDPOINT</small><code>{source.endpoint}</code></div><div><small>PARAMETERS</small><code>{JSON.stringify(source.params)}</code></div>{source.error && <div><small>STATUS</small><code>{source.error}</code></div>}</div>
+            <div className="source-meta"><div><small>ENDPOINT</small><code>{source.endpoint}</code></div><div><small>PARAMETERS</small><code>{JSON.stringify(source.params)}</code></div>{source.durationMs !== null && source.durationMs !== undefined && <div><small>REQUEST TIME</small><code>{durationLabel(source.durationMs)}</code></div>}{source.analysis && <div><small>{source.analysis.kind === "pool-selection" ? "OHLCV POOL SELECTION" : "OHLCV DIAGNOSTICS"}</small><code>{sourceAnalysisLabel(source.analysis)}</code></div>}{source.error && <div><small>STATUS</small><code>{source.error}</code></div>}</div>
             <pre>{JSON.stringify(source.rawResponse, null, 2) || "No response body was received."}</pre>
           </details>)}</div>
         </section>
@@ -347,7 +365,7 @@ export default function HomePage() {
         <div className="evaluation-note"><strong>Reproducibility note</strong><span>The live benchmark cannot be frozen without falsely implying that volatile prices, reserves, and holder distributions are timeless. Use each case to obtain a timestamped result; the case's expected label is a review target. Mint or pool removals should return ABSTAIN when required evidence is missing.</span></div>
         <div className="evaluation-table-wrap"><table className="evaluation-table"><thead><tr><th>ASSET</th><th>MINT</th><th>EXPECTED</th><th>ACTION</th></tr></thead><tbody>{BENCHMARK.map((token) => <tr key={token.mint}><td><strong>{token.name}</strong><small>{token.symbol}</small></td><td><code>{token.mint}</code></td><td><span className={`expected expected-${token.expected_verdict.toLowerCase()}`}>{token.expected_verdict}</span></td><td><button onClick={() => analyze(token.mint, token.symbol)}>Screen ↗</button></td></tr>)}</tbody></table></div>
         <div className="evaluation-note"><strong>Abstention control</strong><span>Separate negative control: {ABSTENTION_CASE.mint} · expected {ABSTENTION_CASE.expected_verdict} — {ABSTENTION_CASE.rationale}</span><button className="secondary-button" onClick={() => analyze(ABSTENTION_CASE.mint, "Unknown valid address")}>Run control</button></div>
-        <div className="evaluation-note caution-note"><strong>Baseline caveat</strong><span>These expected classes are review hypotheses rather than verified live labels. No result has been claimed as run. Use the on-page source records to score the benchmark after configuration, and update expected classes only with documented rationale.</span></div>
+        <div className="evaluation-note caution-note"><strong>Baseline caveat</strong><span>Expected classes are review hypotheses, not fixed live labels. The UI fetches one case at a time and does not save a scored run; record each timestamped verdict and its source evidence before scoring, and change labels only with documented rationale.</span></div>
       </section>}
 
       <footer className="footer">
