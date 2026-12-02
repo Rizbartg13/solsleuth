@@ -1,0 +1,24 @@
+{
+  "name": "SolSleuth public 10-token evaluation set",
+  "version": "1.0.0",
+  "network": "solana",
+  "label_status": "pre-run hypotheses; not verified against live CoinGecko responses",
+  "cases": [
+    { "id": "wsol", "name": "Wrapped SOL", "symbol": "wSOL", "mint": "So11111111111111111111111111111111111111112", "expected_verdict": "SAFE", "rationale": "Benchmark hypothesis for a highly liquid, long-lived native-asset wrapper; actual result must be derived from timestamped data." },
+    { "id": "usdc", "name": "USD Coin", "symbol": "USDC", "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "expected_verdict": "SAFE", "rationale": "Benchmark hypothesis for deep markets and broad holder coverage; this screen does not evaluate issuer or freeze-authority risk." },
+    { "id": "usdt", "name": "Tether USD", "symbol": "USDT", "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis to exercise a conservative stablecoin classification; issuer, redemption, and depeg risks are outside the measured data." },
+    { "id": "jup", "name": "Jupiter", "symbol": "JUP", "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis for a liquid but volatile governance token; live concentration and movement determine the actual result." },
+    { "id": "bonk", "name": "Bonk", "symbol": "BONK", "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis for a meme token with market and concentration risk; the label is not a current market claim." },
+    { "id": "wif", "name": "dogwifhat", "symbol": "WIF", "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis for a volatile meme token; no authority or code audit is performed." },
+    { "id": "pyth", "name": "Pyth Network", "symbol": "PYTH", "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis for a market with material token-distribution and unlock context that this limited screen does not fully assess." },
+    { "id": "ray", "name": "Raydium", "symbol": "RAY", "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis for a liquid but volatile protocol token; actual result depends on fetched data." },
+    { "id": "orca", "name": "Orca", "symbol": "ORCA", "mint": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE", "expected_verdict": "CAUTION", "rationale": "Benchmark hypothesis for a liquid but volatile protocol token; actual result depends on fetched data." },
+    { "id": "army", "name": "Army", "symbol": "ARMY", "mint": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh", "expected_verdict": "AVOID", "rationale": "High-risk meme-token benchmark hypothesis; if CoinGecko no longer returns required data, the correct runtime result is ABSTAIN, not an inferred AVOID." }
+  ],
+  "abstention_case": {
+    "id": "unknown-valid-address",
+    "mint": "11111111111111111111111111111112",
+    "expected_verdict": "ABSTAIN",
+    "rationale": "Syntactically valid 32-byte address expected not to resolve to a token with required sourced fields. This is a negative control, not an eleventh token." 
+  }
+}
