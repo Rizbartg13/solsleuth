@@ -316,7 +316,7 @@ export default function HomePage() {
         <section className={`verdict-card verdict-${result.verdict.toLowerCase()}`}>
           <div className="verdict-label"><span className="verdict-mark">{result.verdict === "SAFE" ? "✓" : result.verdict === "AVOID" ? "×" : result.verdict === "ABSTAIN" ? "?" : "!"}</span><span>SCREENING OUTCOME</span><strong>{result.verdict}</strong></div>
           <div className="verdict-copy"><p>{result.summary}</p><ul>{result.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul></div>
-          <div className="verdict-foot">Rule-set v1.0 · market-structure screen only · not investment advice</div>
+          <div className="verdict-foot">Rule-set v1.1 · market-structure screen only · not investment advice</div>
         </section>
 
         {result.warnings.length > 0 && <div className="warning-strip"><strong>Coverage notes</strong>{result.warnings.map((warning) => <span key={warning}>{warning}</span>)}</div>}

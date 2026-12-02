@@ -45,7 +45,7 @@ Official docs: [Authentication](https://docs.coingecko.com/reference/authenticat
 
 ## Verdict rules
 
-See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact thresholds, required fields, abstention semantics, and limitations. Summary: AVOID on very low reported reserve, extreme top-10 concentration, or a provider-reported honeypot; CAUTION for market/concentration/volatility risk or active/unknown authority and verification flags; SAFE only when conservative sourced market and provider-flag thresholds are met; ABSTAIN when any required value, including adequate OHLCV history, is unavailable. Provider flags are not independently verified by SolSleuth.
+See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact v1.1 thresholds, required fields, abstention semantics, and limitations. AVOID reflects severe liquidity/concentration/honeypot evidence or compounded low-liquidity, low-holder, sharp-move stress; CAUTION reflects material market, concentration, holder, or volatility evidence; SAFE means none of those market thresholds was crossed. Unknown honeypot and verification flags are not treated as positive risk evidence, and mint/freeze authority values remain visible as provider-reported facts rather than automatic penalties. Required evidence and ABSTAIN rules are unchanged.
 
 ## Evaluation set
 

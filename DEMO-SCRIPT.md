@@ -14,7 +14,7 @@
 
 ## 1:20–1:50 — Abstention and rules
 
-“Holder concentration is beta data and can be missing. When required market, holder, or seven-day candle evidence is unavailable even after checking eligible pool histories, SolSleuth returns ABSTAIN rather than filling in a zero or weakening the rule. Authority and honeypot fields are CoinGecko-reported, not independently verified here. SAFE is a narrow screen, not a security audit or an investment recommendation.”
+“Holder concentration is beta data and can be missing. When required market, holder, or seven-day candle evidence is unavailable even after checking eligible pool histories, SolSleuth returns ABSTAIN rather than filling in a zero or weakening the rule. Unknown honeypot status is unverified evidence, not an affirmative honeypot finding; an explicit true flag is severe. Mint and freeze authority values are displayed as CoinGecko-reported facts, not automatic caution triggers, and are not independently verified here. SAFE is a narrow market-structure screen, not a security audit or an investment recommendation.”
 
 ## 1:50–2:20 — Watchlist
 

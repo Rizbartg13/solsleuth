@@ -70,21 +70,46 @@ test("rejects malformed and wrong-length addresses", () => {
   assert.equal(isSolanaAddress("111111111111111111111111111111111"), false);
 });
 
-test("returns SAFE only when strict market and provider-reported flags pass", () => {
-  assert.equal(decideVerdict(profile()).verdict, "SAFE");
+test("passes liquid benchmark profiles despite neutral or affirmative authority facts and unknown provider flags", () => {
+  const wsol = profile({
+    top10ConcentrationPct: metric(60.18),
+    mintAuthority: metric("No active authority reported"),
+    freezeAuthority: metric("No active authority reported"),
+    honeypot: metric(null),
+    gtVerified: metric(null),
+  });
+  const usdc = profile({
+    top10ConcentrationPct: metric(36.1),
+    mintAuthority: metric("yes"),
+    freezeAuthority: metric("yes"),
+    honeypot: metric(null),
+    gtVerified: metric(null),
+  });
+
+  assert.equal(decideVerdict(wsol).verdict, "SAFE");
+  assert.equal(decideVerdict(usdc).verdict, "SAFE");
 });
 
 test("abstains instead of treating missing required evidence as zero", () => {
   assert.equal(decideVerdict(profile({ top10ConcentrationPct: metric(null) })).verdict, "ABSTAIN");
   assert.equal(decideVerdict(profile({ change7dPct: metric(null) })).verdict, "ABSTAIN");
+  assert.equal(decideVerdict(profile({ poolsReturned: metric(0) })).verdict, "ABSTAIN");
 });
 
-test("avoids severe sourced liquidity and honeypot conditions", () => {
+test("avoids severe sourced conditions including compounded illiquidity and market stress", () => {
   assert.equal(decideVerdict(profile({ totalReserveUsd: metric(9000) })).verdict, "AVOID");
   assert.equal(decideVerdict(profile({ honeypot: metric("true") })).verdict, "AVOID");
+  assert.equal(decideVerdict(profile({
+    totalReserveUsd: metric(11975),
+    largestPoolReserveUsd: metric(23219),
+    holdersCount: metric(251),
+    change7dPct: metric(55),
+  })).verdict, "AVOID");
 });
 
-test("cautions on concentration and extreme weekly movement", () => {
-  assert.equal(decideVerdict(profile({ top10ConcentrationPct: metric(55) })).verdict, "CAUTION");
-  assert.equal(decideVerdict(profile({ change7dPct: metric(-110) })).verdict, "CAUTION");
+test("cautions on material concentration, low holders, liquidity, or large weekly moves", () => {
+  assert.equal(decideVerdict(profile({ top10ConcentrationPct: metric(65) })).verdict, "CAUTION");
+  assert.equal(decideVerdict(profile({ change7dPct: metric(-50) })).verdict, "CAUTION");
+  assert.equal(decideVerdict(profile({ holdersCount: metric(999) })).verdict, "CAUTION");
+  assert.equal(decideVerdict(profile({ totalReserveUsd: metric(99999) })).verdict, "CAUTION");
 });
