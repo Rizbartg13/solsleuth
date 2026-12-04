@@ -2,7 +2,7 @@
 
 SolSleuth is an evidence-linked Solana token due-diligence agent built for the Long Tail Hackathon AI Agents track. It accepts a mint address or token name/symbol search, validates Solana addresses, fetches CoinGecko Onchain data server-side, and returns `SAFE`, `CAUTION`, `AVOID`, or `ABSTAIN` when required evidence is insufficient.
 
-> **Status:** SolSleuth is included in the existing `freemilk-muse` repository at `tasks/024-longtail-agents/`; no separate repository was created. The FreeMilk preview is private. No live CoinGecko responses or evaluated benchmark labels are claimed here. Replace the illustrative UI previews below with real captures before the 15 Dec 2026 submission deadline.
+> **Status:** Public repository at <https://github.com/Rizbartg13/solsleuth> with a live deployment at <https://solsleuth-xi.vercel.app>. Screenshots below are real captures from the hosted app (4 Dec 2026): BONK screened **SAFE**, and the negative control returned **ABSTAIN** as designed. No live CoinGecko responses or evaluated benchmark labels are claimed here — expected labels remain pre-run hypotheses.
 
 ## What it does
 
@@ -53,19 +53,27 @@ See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact v1.1 thresholds, 
 
 ## Repository and deployment
 
-SolSleuth lives in the existing `freemilk-muse` repository at `tasks/024-longtail-agents/`; it is not a separate repository. The repository's root Dockerfile copies this folder, installs dependencies, builds the app, and runs Next.js on `0.0.0.0` at `$PORT` (default 8080) for the FreeMilk preview. For another deployment from this repository, use that Dockerfile and set `COINGECKO_API_KEY` as a server-side environment variable. Do not use a `NEXT_PUBLIC_` prefix; API routes execute server-side and the key must not be exposed to browser code.
+Public repository: <https://github.com/Rizbartg13/solsleuth>. Live deployment: <https://solsleuth-xi.vercel.app> (Vercel, auto-deploys on push). The repository's Dockerfile builds the app and runs Next.js on `0.0.0.0` at `$PORT` (default 8080) for other deployments. Set `COINGECKO_API_KEY` as a server-side environment variable. Do not use a `NEXT_PUBLIC_` prefix; API routes execute server-side and the key must not be exposed to browser code.
 
 ## Images
 
-The two SVGs in `docs/screenshots/` are illustrative UI previews, not screenshots from a live run. Replace them with 2–4 real screenshots or a short GIF after configuring the API key and capturing a working hosted instance.
+Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`, verdict **SAFE**; negative control mint `11111111111111111111111111111112`, verdict **ABSTAIN**).
 
-![Illustrative screening and evidence view](docs/screenshots/screening-evidence.svg)
+![Search results for BONK — six same-name candidates, exact mint must be chosen](docs/screenshots/01-search.png)
 
-![Illustrative watchlist and alert view](docs/screenshots/watchlist-alerts.svg)
+![BONK screening outcome SAFE with coverage notes](docs/screenshots/02-verdict.png)
+
+![Provenance — expanded CoinGecko TOKEN endpoint raw response](docs/screenshots/03-raw-response.png)
+
+![Watchlist after recheck — no sourced metric changes, zero alerts](docs/screenshots/04-watchlist.png)
+
+![Public evaluation set — ten token cases with expected labels](docs/screenshots/05-evaluation.png)
+
+![Negative control — ABSTAIN, required fields unavailable, no zero filled in](docs/screenshots/06-abstain.png)
 
 ## Demo
 
-[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
+[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9.mp4` (2:37, 1280×720, H.264 + AAC) — narration verbatim from the script, over real captures from the hosted app; attached to the hackathon submission. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
 
 ## Limitations and safety
 
