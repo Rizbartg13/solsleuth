@@ -69,7 +69,7 @@ Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7P
 
 ## Demo
 
-[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9-v4.mp4` (2:34, 1280×720, H.264 + AAC) — a true-30fps screen recording of the live app being used (Xvfb + x11grab), narration verbatim from the script, subtitles in a dedicated letterbox strip, animated opening push-in, slow motion drifts on every hold (zero frozen 2s windows, measured), animated end card; attached to the hackathon submission. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
+[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9-v4.1.mp4` (2:34, 1280×720, H.264 + AAC) — a true-30fps screen recording of the live app being used (Xvfb + x11grab), narration verbatim from the script, subtitles in a dedicated letterbox strip, animated opening push-in, slow motion drifts on every hold (zero frozen 2s windows, measured), animated end card; attached to the hackathon submission. v4.1 is a polish pass over v4 from an independent crosscheck audit: drift zooms capped at 1.03 and centred with safe margins (no edge-text cropping), S4/S6 re-cut to open directly on the target view, Watchlist 1 continuity into S6, end card fully readable from 1.5s, and a Solana mint highlight during the onchain-verification line; narration, audio, subtitles, segment durations, and the S6 table are unchanged. Re-validation (Gemini 3 Flash, criteria X2/X3/X4/X5/X8): 5/5 PASS. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
 
 ## Limitations and safety
 
