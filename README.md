@@ -57,7 +57,7 @@ Public repository: <https://github.com/Rizbartg13/solsleuth>. Live deployment: <
 
 ## Images
 
-Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`, verdict **SAFE**; negative control mint `11111111111111111111111111111112`, verdict **ABSTAIN**).
+Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`, verdict **SAFE**; negative control mint `11111111111111111111111111111112`, verdict **ABSTAIN**). Two more captures live in [`docs/screenshots/`](docs/screenshots/) without being embedded here: `04-watchlist.png` (watchlist after recheck — no sourced metric changes, zero alerts) and `05-evaluation.png` (public evaluation set — ten token cases with expected labels).
 
 ![Search results for BONK — six same-name candidates, exact mint must be chosen](docs/screenshots/01-search.png)
 
@@ -65,15 +65,11 @@ Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7P
 
 ![Provenance — expanded CoinGecko TOKEN endpoint raw response](docs/screenshots/03-raw-response.png)
 
-![Watchlist after recheck — no sourced metric changes, zero alerts](docs/screenshots/04-watchlist.png)
-
-![Public evaluation set — ten token cases with expected labels](docs/screenshots/05-evaluation.png)
-
 ![Negative control — ABSTAIN, required fields unavailable, no zero filled in](docs/screenshots/06-abstain.png)
 
 ## Demo
 
-[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9.mp4` (2:37, 1280×720, H.264 + AAC) — narration verbatim from the script, over real captures from the hosted app; attached to the hackathon submission. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
+[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9-v2.mp4` (2:33, 1280×720, H.264 + AAC) — a screen recording of the live app being used, narration verbatim from the script; attached to the hackathon submission. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
 
 ## Limitations and safety
 

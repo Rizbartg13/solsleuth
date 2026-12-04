@@ -6,7 +6,7 @@
 
 ## 0:20–0:45 — Search and identity
 
-“Search BONK. Search results can contain multiple pools or similarly named assets, so I select the exact mint and verify the full address before screening. The CoinGecko API key stays on the server; the browser receives only result data.”
+“Search BONK. Search results can contain multiple pools or similarly named assets, so I select the exact mint and verify the full address before screening. The mint is verified on Solana onchain data via CoinGecko's onchain API. The CoinGecko API key stays on the server; the browser receives only result data.”
 
 ## 0:45–1:20 — Evidence-backed screen
 
