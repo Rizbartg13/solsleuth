@@ -69,7 +69,7 @@ Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7P
 
 ## Demo
 
-[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9-v2.mp4` (2:33, 1280×720, H.264 + AAC) — a screen recording of the live app being used, narration verbatim from the script; attached to the hackathon submission. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
+[`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is a timed script designed for a 2:45 walkthrough. Demo video: `solsleuth-demo-16x9-v3.mp4` (2:34, 1280×720, H.264 + AAC) — a true-30fps screen recording of the live app being used (Xvfb + x11grab), narration verbatim from the script, subtitles in a dedicated letterbox strip, solid end card; attached to the hackathon submission. CoinGecko attribution is also shown in the app footer: **Powered by CoinGecko API**.
 
 ## Limitations and safety
 
