@@ -2,7 +2,7 @@
 
 SolSleuth is an evidence-linked Solana token due-diligence agent built for the Long Tail Hackathon AI Agents track. It accepts a mint address or token name/symbol search, validates Solana addresses, fetches CoinGecko Onchain data server-side, and returns `SAFE`, `CAUTION`, `AVOID`, or `ABSTAIN` when required evidence is insufficient.
 
-> **Status:** Public repository at <https://github.com/Rizbartg13/solsleuth> with a live deployment at <https://solsleuth-xi.vercel.app>. Screenshots below are real captures from the hosted app (4 Dec 2026): BONK screened **SAFE**, and the negative control returned **ABSTAIN** as designed. No live CoinGecko responses or evaluated benchmark labels are claimed here — expected labels remain pre-run hypotheses.
+> **Status:** Public repository at <https://github.com/Rizbartg13/solsleuth>, live deployment <https://solsleuth-xi.vercel.app>, and verdict rules v1.2. A cache-busted live review of the ten-case evaluation set returned **2 SAFE / 7 CAUTION / 1 AVOID**; the separate negative control returned **ABSTAIN**. The results and label mismatches are recorded below. The embedded 4 Dec 2026 screenshots are archival: the BONK SAFE capture predates v1.2 and does not represent its current CAUTION result.
 
 ## What it does
 
@@ -53,7 +53,24 @@ See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact v1.2 thresholds, 
 
 ## Evaluation set
 
-[`data/evaluation-set.json`](data/evaluation-set.json) contains ten public Solana mint candidates, expected review hypotheses, rationale, and an extra valid-address negative control that should abstain when it does not resolve to token data. Labels remain hypotheses rather than fixed live outputs because token liquidity and holder data change. The UI fetches one case at a time and does not retain a scored run; record each mint, timestamp, verdict, missing fields, and source evidence before treating the benchmark as scored. A delisted or incomplete case must return ABSTAIN when required data is missing.
+[`data/evaluation-set.json`](data/evaluation-set.json) contains ten public Solana mint candidates, expected review hypotheses, rationale, and an extra valid-address negative control. Labels remain hypotheses rather than fixed outputs because market data changes. The UI fetches one case at a time and does not retain a scored run.
+
+**Live v1.2 review:** all ten cases were re-screened on the cache-busted deployment; the date is shown as `6/12/2026` by the app, and times below are copied as displayed. The control was run separately. This is one volatile snapshot, not a frozen benchmark.
+
+| Asset | Expected | Live verdict | Fetched (app time) | Observed basis |
+|---|---|---|---|---|
+| Wrapped SOL (wSOL) | SAFE | CAUTION | 01.45.13 | Top-10 concentration 59.51% ≥ 50%. |
+| USD Coin (USDC) | SAFE | SAFE | 01.44.37 | No market threshold crossed; active mint and freeze authority disclosed. Largest returned pool $7.96B exceeds token-wide reserve $293.18M; discrepancy warning shown and does not change verdict. |
+| Tether (USDT) | CAUTION | CAUTION | 01.28.26 | Top-10 concentration 63.44% ≥ 50%; active mint and freeze authority disclosed. |
+| Jupiter (JUP) | CAUTION | CAUTION | 01.29.36 | Top-10 concentration 64.67% ≥ 50%. |
+| Bonk (BONK) | CAUTION | CAUTION | 01.38.02 | Largest returned pool $168.33K < $250K (top-10 40.78%). |
+| dogwifhat (WIF) | CAUTION | SAFE | 01.38.28 | No v1.2 condition crossed: total reserve $2.28M, largest pool $3.19M, top-10 45.21%, 264,865 holders, 7d −20.74%. |
+| Pyth Network (PYTH) | CAUTION | CAUTION | 01.38.51 | Total reserve $617.92K < $1M and largest pool $231.47K < $250K. |
+| Raydium (RAY) | CAUTION | CAUTION | 01.39.25 | Top-10 concentration 82.97% ≥ 50%. |
+| Orca (ORCA) | CAUTION | CAUTION | 01.39.44 | Top-10 concentration 62.30% ≥ 50%; active mint authority disclosed. |
+| Army (ARMY) | AVOID | AVOID | 01.42.34 | Total reserve $8,916.96 < $10K; compounded-stress rule also met (249 holders, 7d −55.61%). |
+
+The live distribution is **2 SAFE / 7 CAUTION / 1 AVOID**, not the brief's 2 / 6 / 1 / 1 target; agreement with the ten published hypotheses is 8/10. wSOL differs because its reported 59.51% top-10 share crosses the restored 50% caution threshold. WIF remains SAFE because none of the documented v1.2 conditions is crossed. Thresholds and labels were not changed to force the target distribution. The separate valid-address control `11111111111111111111111111111112` returned **ABSTAIN**: price, total reserve, largest-pool reserve, holders, top-10 concentration, and 7-day change were unavailable; TOKEN/INFO/POOLS returned 404 and OHLCV ERR. Missing values were not substituted with zero. A delisted or incomplete case must abstain when required data is missing.
 
 ## Repository and deployment
 
@@ -61,7 +78,7 @@ Public repository: <https://github.com/Rizbartg13/solsleuth>. Live deployment: <
 
 ## Images
 
-Real screenshots from the hosted app, captured 4 Dec 2026 (BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`, verdict **SAFE**; negative control mint `11111111111111111111111111111112`, verdict **ABSTAIN**). Two more captures live in [`docs/screenshots/`](docs/screenshots/) without being embedded here: `04-watchlist.png` (watchlist after recheck — no sourced metric changes, zero alerts) and `05-evaluation.png` (public evaluation set — ten token cases with expected labels).
+Archival captures from the hosted app dated 4 Dec 2026: the BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` showed **SAFE** before v1.2; its current live result is **CAUTION**. The negative control mint `11111111111111111111111111111112` showed **ABSTAIN**. These images are not current v1.2 screenshots. Two more captures live in [`docs/screenshots/`](docs/screenshots/) without being embedded here: `04-watchlist.png` (watchlist after recheck — no sourced metric changes, zero alerts) and `05-evaluation.png` (public evaluation set — ten token cases with expected labels).
 
 ![Search results for BONK — six same-name candidates, exact mint must be chosen](docs/screenshots/01-search.png)
 
