@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { decideVerdict, selectOhlcvCandidates } from "../lib/analysis.js";
 import { isSolanaAddress } from "../lib/solana.js";
+import { rankSearchCandidates } from "../lib/search.js";
 
 function metric(value) {
   return { value };
@@ -70,24 +71,25 @@ test("rejects malformed and wrong-length addresses", () => {
   assert.equal(isSolanaAddress("111111111111111111111111111111111"), false);
 });
 
-test("passes liquid benchmark profiles despite neutral or affirmative authority facts and unknown provider flags", () => {
+test("applies the 50% concentration threshold while provider flags remain informational", () => {
   const wsol = profile({
-    top10ConcentrationPct: metric(60.18),
+    top10ConcentrationPct: metric(59.94),
     mintAuthority: metric("No active authority reported"),
     freezeAuthority: metric("No active authority reported"),
     honeypot: metric(null),
     gtVerified: metric(null),
   });
   const usdc = profile({
-    top10ConcentrationPct: metric(36.1),
+    top10ConcentrationPct: metric(38.97),
     mintAuthority: metric("yes"),
     freezeAuthority: metric("yes"),
     honeypot: metric(null),
     gtVerified: metric(null),
   });
 
-  assert.equal(decideVerdict(wsol).verdict, "SAFE");
+  assert.equal(decideVerdict(wsol).verdict, "CAUTION");
   assert.equal(decideVerdict(usdc).verdict, "SAFE");
+  assert.equal(decideVerdict(profile({ top10ConcentrationPct: metric(49.99) })).verdict, "SAFE");
 });
 
 test("abstains instead of treating missing required evidence as zero", () => {
@@ -107,9 +109,20 @@ test("avoids severe sourced conditions including compounded illiquidity and mark
   })).verdict, "AVOID");
 });
 
-test("cautions on material concentration, low holders, liquidity, or large weekly moves", () => {
-  assert.equal(decideVerdict(profile({ top10ConcentrationPct: metric(65) })).verdict, "CAUTION");
+test("cautions on material concentration, restored reserve floors, low holders, or large weekly moves", () => {
+  assert.equal(decideVerdict(profile({ top10ConcentrationPct: metric(50) })).verdict, "CAUTION");
   assert.equal(decideVerdict(profile({ change7dPct: metric(-50) })).verdict, "CAUTION");
   assert.equal(decideVerdict(profile({ holdersCount: metric(999) })).verdict, "CAUTION");
-  assert.equal(decideVerdict(profile({ totalReserveUsd: metric(99999) })).verdict, "CAUTION");
+  assert.equal(decideVerdict(profile({ totalReserveUsd: metric(999999) })).verdict, "CAUTION");
+  assert.equal(decideVerdict(profile({ largestPoolReserveUsd: metric(249999) })).verdict, "CAUTION");
+  assert.equal(decideVerdict(profile({ totalReserveUsd: metric(1000000), largestPoolReserveUsd: metric(250000) })).verdict, "SAFE");
+});
+
+test("ranks CoinGecko-listed search candidates ahead of unlisted lookalikes", () => {
+  const ranked = rankSearchCandidates([
+    { mint: "lookalike", reserveUsd: 9000000, coingeckoCoinId: null },
+    { mint: "catalogued", reserveUsd: 1000, coingeckoCoinId: "known-token" },
+  ]);
+
+  assert.deepEqual(ranked.map((candidate) => candidate.mint), ["catalogued", "lookalike"]);
 });

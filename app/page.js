@@ -115,6 +115,11 @@ export default function HomePage() {
   const sourceMap = useMemo(() => new Map((result?.sources || []).map((source) => [source.id, source])), [result]);
   const metricEntries = useMemo(() => Object.entries(result?.metrics || {}), [result]);
   const watched = Boolean(result && watchlist.some((item) => item.mint === result.mint));
+  const activeAuthorities = [
+    ["mint", result?.metrics?.mintAuthority?.value],
+    ["freeze", result?.metrics?.freezeAuthority?.value],
+  ].filter(([, value]) => value === true || ["yes", "true"].includes(String(value || "").trim().toLowerCase()))
+    .map(([name]) => name);
 
   async function analyze(mint, label = "") {
     setBusy(true);
@@ -289,7 +294,7 @@ export default function HomePage() {
       {candidates.length > 0 && <section className="candidate-list">
         <div className="section-head"><div><span className="section-kicker">SEARCH RESULTS</span><h2>Choose the exact mint</h2></div>{searchSource && <a href="#search-source">Search evidence ↗</a>}</div>
         {candidates.map((candidate) => <button className="candidate" key={candidate.mint} onClick={() => analyze(candidate.mint, candidate.symbol)}>
-          <span className="candidate-name"><strong>{candidate.name}</strong><small>{candidate.symbol} · {candidate.poolName || "Solana pool"}</small></span>
+          <span className="candidate-name"><strong>{candidate.name}</strong><small>{candidate.symbol} · {candidate.poolName || "Solana pool"}{candidate.coingeckoCoinId ? " · CoinGecko-listed" : ""}</small></span>
           <code>{shortAddress(candidate.mint)}</code><span className="candidate-reserve">{candidate.reserveUsd === null ? "—" : money(candidate.reserveUsd)}</span><span className="candidate-arrow">↗</span>
         </button>)}
         {searchSource && <details className="search-source" id="search-source"><summary>Search endpoint evidence · {searchSource.status}</summary><pre>{JSON.stringify(searchSource, null, 2)}</pre></details>}
@@ -316,7 +321,7 @@ export default function HomePage() {
         <section className={`verdict-card verdict-${result.verdict.toLowerCase()}`}>
           <div className="verdict-label"><span className="verdict-mark">{result.verdict === "SAFE" ? "✓" : result.verdict === "AVOID" ? "×" : result.verdict === "ABSTAIN" ? "?" : "!"}</span><span>SCREENING OUTCOME</span><strong>{result.verdict}</strong></div>
           <div className="verdict-copy"><p>{result.summary}</p><ul>{result.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul></div>
-          <div className="verdict-foot">Rule-set v1.1 · market-structure screen only · not investment advice</div>
+          <div className="verdict-foot">Rule-set v1.2 · market-structure screen only · not investment advice{activeAuthorities.length ? ` · CoinGecko reports active ${activeAuthorities.join(" and ")} authority; see the sourced flags.` : ""}</div>
         </section>
 
         {result.warnings.length > 0 && <div className="warning-strip"><strong>Coverage notes</strong>{result.warnings.map((warning) => <span key={warning}>{warning}</span>)}</div>}

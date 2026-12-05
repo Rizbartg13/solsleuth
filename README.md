@@ -7,7 +7,7 @@ SolSleuth is an evidence-linked Solana token due-diligence agent built for the L
 ## What it does
 
 - Solana mint input validation using base58 decoding and a 32-byte public-key check; no wallet connection, signing, or transaction submission.
-- CoinGecko search for names/symbols, followed by explicit mint selection when several results match.
+- CoinGecko search for names/symbols, followed by explicit mint selection when several results match. CoinGecko-listed candidates are visibly labeled and ranked ahead of unlisted lookalikes; listing is not a security endorsement.
 - Server-only CoinGecko Onchain requests for token data, token info/holder distribution, token pools, and daily OHLCV from age-eligible pools returned for the analyzed mint (checking included base/quote addresses when available); known CoinGecko counterparties are preferred over newly created or unlisted pools.
 - Four transparent outcomes. Missing required evidence produces an explicit `ABSTAIN`, never a fabricated zero or inferred risk score.
 - A provenance record for every metric: endpoint, parameters, fetch timestamp, response status, JSON path, and the raw response body.
@@ -29,7 +29,7 @@ Open `http://localhost:3000`. `COINGECKO_API_KEY` is read only by server routes 
 
 Run the offline unit tests with `npm test`; build with `npm run build`.
 
-## CoinGecko endpoints and evidence
+## How Coingecko API is used
 
 All market requests are made server-side to `https://pro-api.coingecko.com/api/v3` and are uncached. The official Pro authentication header is `x-cg-pro-api-key`.
 
@@ -43,9 +43,13 @@ Holder information is beta and may be unavailable. Top-holders enumeration is no
 
 Official docs: [Authentication](https://docs.coingecko.com/reference/authentication-pro), [Token data](https://docs.coingecko.com/reference/token-data-contract-address), [Token info](https://docs.coingecko.com/reference/token-info-contract-address), [Token pools](https://docs.coingecko.com/reference/top-pools-contract-address), [Pool OHLCV](https://docs.coingecko.com/reference/pool-ohlcv-contract-address), and [Search pools](https://docs.coingecko.com/reference/search-pools).
 
+## How Solana is used
+
+SolSleuth screens Solana mint addresses. It validates Base58 decoding and the 32-byte address length before making requests; this is format validation, not a direct RPC check that an account currently exists. Token, pool, holder, and candle evidence is fetched from CoinGecko Onchain on the `solana` network. This is the app's Solana onchain-data scope for track eligibility. SolSleuth does not connect a wallet, sign a message, or submit a transaction.
+
 ## Verdict rules
 
-See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact v1.1 thresholds, required fields, abstention semantics, and limitations. AVOID reflects severe liquidity/concentration/honeypot evidence or compounded low-liquidity, low-holder, sharp-move stress; CAUTION reflects material market, concentration, holder, or volatility evidence; SAFE means none of those market thresholds was crossed. Unknown honeypot and verification flags are not treated as positive risk evidence, and mint/freeze authority values remain visible as provider-reported facts rather than automatic penalties. Required evidence and ABSTAIN rules are unchanged.
+See [`docs/verdict-rules.md`](docs/verdict-rules.md) for exact v1.2 thresholds, required fields, abstention semantics, and limitations. AVOID reflects severe liquidity/concentration/honeypot evidence or compounded low-liquidity, low-holder, sharp-move stress; CAUTION reflects material market, concentration, holder, or volatility evidence; SAFE means none of those market thresholds was crossed. Unknown honeypot and verification flags are not treated as positive risk evidence, and mint/freeze authority values remain visible as provider-reported facts rather than automatic penalties. Required evidence and ABSTAIN rules are unchanged.
 
 ## Evaluation set
 

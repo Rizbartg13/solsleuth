@@ -1,12 +1,12 @@
-# SolSleuth verdict rules v1.1
+# SolSleuth verdict rules v1.2
 
-These deterministic rules classify a narrow market-structure snapshot using CoinGecko-reported fields. They do not independently audit token code, transaction behavior, issuer solvency, liquidity locks, or legal risk. `SAFE` means only that the available required data does not cross the published market-structure thresholds; it is not a guarantee, an audit, or an investment recommendation. All CoinGecko figures are provider-reported observations and are not independently validated market truth.
+These deterministic rules classify a narrow market-structure snapshot using CoinGecko-reported fields. They do not independently audit token code, transaction behavior, issuer solvency, liquidity locks, or legal risk. `SAFE` means only that required evidence is present and none of the published market-structure caution or avoid thresholds is crossed; it is not a guarantee, audit, or investment recommendation. CoinGecko figures are provider-reported observations, not independently validated market truth.
 
 ## Required evidence and abstention
 
-The agent returns `ABSTAIN` if any required field is unavailable: token USD price, token-wide `total_reserve_in_usd`, at least one returned pool and its reserve, holder count, top-10 holder concentration, or a seven-day price change calculated from valid daily OHLCV. Missing values are never converted to zero. Failed, partial, or empty endpoint responses remain visible in the source records. These evidence requirements are unchanged in v1.1.
+The agent returns `ABSTAIN` if any required field is unavailable: token USD price, token-wide `total_reserve_in_usd`, at least one returned pool and its reserve, holder count, top-10 holder concentration, or a seven-day price change calculated from valid daily OHLCV. Missing values are never converted to zero. Failed, partial, or empty endpoint responses remain visible in the source records. The evidence gate is unchanged: at least eight valid daily candles must span six or more days for `change7dPct`.
 
-Seven-day change uses the first and last returned daily close only if at least eight valid candles span six or more days. OHLCV candidates come from page 1 of the token-specific pools response. When included base/quote token addresses are present, the pool must match the requested mint; if that relationship metadata is absent, the token-specific endpoint response is used. Dated candidates must be at least seven days old (pools without a creation date are probed only when no dated mature pool exists). Candidates with a CoinGecko-listed counterparty are preferred; candidates are ranked by 24-hour volume, then reported reserve. The highest-ranked candidate is requested first. Only if its response fails the candle gate are up to two fallback candidates requested in parallel; the first response meeting the gate supplies the metric. Newly created top-reserve pools are not used for a seven-day metric. If all eligible histories are insufficient or unavailable, the verdict still abstains rather than treating a missing change as zero.
+OHLCV comes from page 1 of the token-specific pools response. When included base/quote addresses are present, a candidate must match the requested mint; if relationship metadata is absent, the token-specific endpoint response is used. Dated candidates must be at least seven days old (unknown-age pools are probed only when no dated mature pool exists). Candidates with a CoinGecko-listed counterparty are preferred, then ranked by 24-hour volume and reported reserve. The first candidate is requested before up to two parallel fallbacks. A sufficiently historical pool must pass the same candle gate; newly created pools are not used to manufacture seven-day evidence. If no history passes, the result is `ABSTAIN`.
 
 ## AVOID
 
@@ -16,40 +16,42 @@ Return `AVOID` when any sourced condition is true:
 - the highest-reserve pool among records returned on the first token-pools page has `reserve_in_usd` below USD 10,000;
 - reported top-10 holder concentration is at least 90%;
 - CoinGecko reports `is_honeypot` as `true`; or
-- all four signs of compounded stress are present: total reserve below USD 25,000, largest returned pool below USD 50,000, fewer than 500 reported holders, and an absolute seven-day move of at least 50%.
+- all four compounded-stress conditions hold: total reserve below USD 25,000, largest returned pool below USD 50,000, fewer than 500 reported holders, and an absolute seven-day move of at least 50%.
 
-The combined condition is intended to distinguish a sharp move in a thin, poorly distributed market from volatility by itself. It uses reported values and is not a claim about intent or fraud.
+The compounded condition distinguishes a sharp move in a thin, low-holder market from volatility alone. It uses provider-reported values and is not a claim about intent or fraud.
 
 ## CAUTION
 
 If no AVOID condition applies, return `CAUTION` when any sourced market condition is true:
 
-- total reserve is below USD 100,000;
-- highest returned pool reserve is below USD 50,000;
-- top-10 holder concentration is at least 65%;
+- token-wide total reserve is below USD 1,000,000;
+- largest returned pool reserve is below USD 250,000;
+- top-10 holder concentration is at least 50%;
 - holder count is below 1,000; or
 - absolute seven-day price movement is at least 50%.
 
-The concentration rule is calibrated in v1.1: the v1.0 text named 50% as a caution trigger, while its SAFE gate capped concentration at 25%, so values above 25% effectively defaulted to CAUTION. The v1.1 direct caution threshold is 65%. A 50% share alone was too blunt for this narrow screen: provider holder distributions can include custodial, exchange, or other operational accounts and the available data does not classify beneficial ownership. A 65% threshold reserves a caution for stronger concentration evidence; 90% remains severe.
+The v1.2 calibration restores the explicit 50% top-10 concentration threshold. A majority held by ten accounts is a straightforward concentration warning; the 90% AVOID boundary remains separate. This is not a claim of beneficial ownership: CoinGecko's distribution may include custodial or operational accounts that SolSleuth cannot classify. The threshold was restored from v1.0 rather than chosen to fit expected token labels.
 
-The effective liquidity floors for SAFE also change: v1.0 required total reserve of at least USD 1,000,000 and largest pool of at least USD 250,000, while v1.1 uses the existing caution boundaries of USD 100,000 and USD 50,000. This avoids automatically treating an asset as cautionary in the wide middle band despite no defined low-liquidity trigger, while preserving the separate AVOID cutoffs below USD 10,000. The holder floor remains 1,000. The weekly-move caution boundary is effectively unchanged at 50%: v1.0 explicitly listed 100%, but its SAFE rule required less than 50% and values in between fell through to CAUTION; v1.1 states the effective 50% boundary and provides a direct reason.
+The SAFE liquidity floors are restored to USD 1,000,000 token-wide reserve and USD 250,000 for the largest returned pool. These are conservative minimums for passing this market-structure screen, not universal definitions of adequate liquidity. The prior v1.1 floors of USD 100,000 and USD 50,000 allowed assets with a wide middle-band liquidity deficit to pass SAFE; restoring the v1.0 floors makes that limitation explicit while keeping the existing USD 10,000 severe AVOID cutoffs. Each reserve field has a distinct meaning: token-wide reserve is provider-reported across its aggregate, while largest pool is only the greatest record on the returned first page.
+
+The holder floor remains 1,000. The weekly-move caution boundary remains effectively 50%: v1.1 states this effective boundary directly, because the earlier SAFE gate already required less than 50%. No threshold is altered to force a target benchmark distribution; live evidence and any mismatch are reported separately.
 
 ## SAFE and provider status facts
 
-If all required evidence is present and none of the AVOID or CAUTION market conditions applies, return `SAFE`. This is a limited market-structure screen, not a claim that the token, issuer, or contract is safe.
+If all required fields are present and none of the AVOID or CAUTION market conditions applies, return `SAFE`. It is a limited market-structure screen, not a claim that the token, issuer, or contract is safe.
 
-CoinGecko-reported mint authority, freeze authority, honeypot status, and GeckoTerminal verification remain visible in the sourced metric table. They do not automatically downgrade a result merely because a field is active, unknown, or not verified:
+CoinGecko-reported mint authority, freeze authority, honeypot status, and GeckoTerminal verification remain visible in the metric table and do not automatically downgrade a result merely because a field is active, unknown, or unverified:
 
-- Unknown honeypot status is unverified/missing provider evidence, not affirmative evidence that a token is a honeypot. Only an explicit `true` triggers the honeypot AVOID rule; an unknown value is never represented as a clean bill of health.
-- Mint and freeze authority values, including `yes`, are disclosed as provider-reported facts rather than generic market-risk scores. For stablecoins, an authority may be part of issuer operation and can also matter to holders; this screen does not assess the issuer's controls, redemption, backing, or freeze policy. The value is not hidden or rewritten.
+- Unknown honeypot status is unverified provider evidence, not affirmative evidence that a token is a honeypot. Only an explicit `true` triggers the honeypot AVOID rule; unknown is not a clean bill of health.
+- Mint and freeze authority values, including `yes`, are disclosed facts rather than generic market-risk scores. For stablecoins, this screen does not assess issuer controls, redemption, backing, or freeze policy; the values are not hidden or rewritten.
 - `gt_verified` is a directory/verification status, not direct evidence of market safety, so lack of verification alone does not change the verdict.
 
-This separation prevents missing provider metadata or a stablecoin's disclosed authority flag from being mistaken for an observed market-structure risk. It does not imply that these facts are harmless. SolSleuth does not independently verify any of these flags on-chain.
+SolSleuth does not independently verify these CoinGecko flags on-chain. A separate quality warning is emitted if a returned pool reserve exceeds the reported token-wide reserve; the two provider aggregates are shown as reported and the discrepancy is not silently reconciled or used as an automatic verdict trigger.
 
 ## Evidence and aggregation
 
-Every metric exposes its CoinGecko endpoint, parameters, fetch timestamp, response status, JSON path, and raw response body. Token `total_reserve_in_usd` is CoinGecko's token-wide reserve field. The largest-pool metric is independently calculated by sorting the first page of token-pools records by `reserve_in_usd`; its JSON path points to the selected record's original array index. It is not mislabeled as token-wide reserve, and no claim is made about pools beyond the returned page. Search requests include base/quote token resources so candidate mint identities are grounded in the returned response. CoinGecko responses can be incomplete, inconsistent, or stale; the app presents them as evidence from that provider, not independently validated truth.
+Every metric exposes its endpoint, parameters, fetch timestamp, response status, JSON path, and raw response body. The largest-pool metric is independently calculated by sorting the first page of token-pools records by `reserve_in_usd`; no claim is made about pools beyond that page. CoinGecko responses can be incomplete, inconsistent, or stale. Search candidates with a CoinGecko coin ID are marked and ranked ahead of unlisted lookalikes, then sorted by returned reserve; “CoinGecko-listed” is not a security endorsement.
 
 ## Watchlist changes
 
-Watchlists are stored in local browser storage. A manual recheck compares the previous sourced values with new sourced values. An alert is created only when both snapshots have a value and the new value differs, and the new metric points to a successful CoinGecko source record. Initial snapshots, identical values, unavailable metrics, and failed checks do not create change alerts. Unavailable fields preserve the last successful snapshot for a future comparison.
+Watchlists are stored in local browser storage. A manual recheck compares prior sourced values with new sourced values. An alert is created only when both snapshots have values, the value changed, and the new metric points to a successful source record. Initial snapshots, identical values, unavailable metrics, and failed checks do not create change alerts. Unavailable fields preserve the last successful snapshot for a future comparison.
