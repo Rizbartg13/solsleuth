@@ -1,0 +1,1 @@
+I add this mint to the local watchlist and recheck it. The first snapshot is not an alert. On later checks, only changed sourced values, including market figures or provider status flags, are added to the alert history; unchanged values, unavailable metrics, and failed checks do not create change alerts.

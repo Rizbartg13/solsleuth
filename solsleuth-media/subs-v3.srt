@@ -1,0 +1,204 @@
+1
+00:00:00,500 --> 00:00:02,758
+Token pages are full of numbers,
+
+2
+00:00:02,758 --> 00:00:06,146
+but those numbers often arrive without context or provenance.
+
+3
+00:00:06,146 --> 00:00:09,157
+SolSleuth is an AI-agent-style due-diligence workflow for Solana
+
+4
+00:00:09,157 --> 00:00:11,792
+tokens: it searches a name or symbol,
+
+5
+00:00:11,792 --> 00:00:15,932
+verifies the mint, and refuses to guess when evidence is incomplete.
+
+6
+00:00:15,930 --> 00:00:16,690
+Search BONK.
+
+7
+00:00:16,690 --> 00:00:20,487
+Search results can contain multiple pools or similarly named assets,
+
+8
+00:00:20,487 --> 00:00:25,044
+so I select the exact mint and verify the full address before
+
+9
+00:00:25,044 --> 00:00:25,424
+screening.
+
+10
+00:00:25,424 --> 00:00:29,602
+The mint is verified on Solana onchain data via CoinGecko's onchain
+
+11
+00:00:29,602 --> 00:00:29,981
+API.
+
+12
+00:00:29,981 --> 00:00:34,538
+The CoinGecko API key stays on the server; the browser receives only
+
+13
+00:00:34,538 --> 00:00:35,298
+result data.
+
+14
+00:00:35,300 --> 00:00:40,491
+Here is the verdict and the sourced inputs behind it: price,
+
+15
+00:00:40,491 --> 00:00:43,322
+token-wide reserve, the largest returned pool,
+
+16
+00:00:43,322 --> 00:00:47,569
+holder count and top-ten concentration, authority and honeypot status,
+
+17
+00:00:47,569 --> 00:00:49,457
+and seven-day OHLCV change.
+
+18
+00:00:49,457 --> 00:00:54,176
+For the weekly change, SolSleuth checks mature pools matching this
+
+19
+00:00:54,176 --> 00:00:54,648
+mint,
+
+20
+00:00:54,648 --> 00:00:57,951
+prefers a CoinGecko-listed counterparty, and requests fallback
+
+21
+00:00:57,951 --> 00:01:02,670
+candidates in parallel only if the best candidate lacks enough
+
+22
+00:01:02,670 --> 00:01:03,142
+history.
+
+23
+00:01:03,142 --> 00:01:05,974
+Every figure has an endpoint, parameters,
+
+24
+00:01:05,974 --> 00:01:08,805
+request duration, fetch timestamp, response path,
+
+25
+00:01:08,805 --> 00:01:10,693
+and expandable raw response.
+
+26
+00:01:10,693 --> 00:01:14,468
+Pool-page and token-wide reserve values are kept distinct.
+
+27
+00:01:15,070 --> 00:01:18,905
+Holder concentration is beta data and can be missing.
+
+28
+00:01:18,905 --> 00:01:22,739
+When required market, holder, or seven-day candle evidence is
+
+29
+00:01:22,739 --> 00:01:25,722
+unavailable even after checking eligible pool histories,
+
+30
+00:01:25,722 --> 00:01:30,408
+SolSleuth returns ABSTAIN rather than filling in a zero or weakening
+
+31
+00:01:30,408 --> 00:01:31,261
+the rule.
+
+32
+00:01:31,261 --> 00:01:33,817
+Unknown honeypot status is unverified evidence,
+
+33
+00:01:33,817 --> 00:01:38,504
+not an affirmative honeypot finding; an explicit true flag is severe.
+
+34
+00:01:38,504 --> 00:01:42,338
+Mint and freeze authority values are displayed as CoinGecko-reported
+
+35
+00:01:42,338 --> 00:01:42,764
+facts,
+
+36
+00:01:42,764 --> 00:01:46,599
+not automatic caution triggers, and are not independently verified
+
+37
+00:01:46,599 --> 00:01:47,025
+here.
+
+38
+00:01:47,025 --> 00:01:49,581
+SAFE is a narrow market-structure screen,
+
+39
+00:01:49,581 --> 00:01:52,990
+not a security audit or an investment recommendation.
+
+40
+00:01:52,990 --> 00:01:56,834
+I add this mint to the local watchlist and recheck it.
+
+41
+00:01:56,834 --> 00:01:59,280
+The first snapshot is not an alert.
+
+42
+00:01:59,280 --> 00:02:01,726
+On later checks, only changed sourced values,
+
+43
+00:02:01,726 --> 00:02:04,172
+including market figures or provider status flags,
+
+44
+00:02:04,172 --> 00:02:06,968
+are added to the alert history; unchanged values,
+
+45
+00:02:06,968 --> 00:02:10,462
+unavailable metrics, and failed checks do not create change alerts.
+
+46
+00:02:10,460 --> 00:02:14,926
+The public evaluation set contains ten named Solana mints and a
+
+47
+00:02:14,926 --> 00:02:16,956
+separate negative control for abstention.
+
+48
+00:02:16,956 --> 00:02:21,016
+Its expected labels are explicitly marked as pre-run hypotheses; live
+
+49
+00:02:21,016 --> 00:02:24,264
+results must be timestamped and reviewed against evidence.
+
+50
+00:02:24,264 --> 00:02:26,700
+SolSleuth is powered by CoinGecko API,
+
+51
+00:02:26,700 --> 00:02:29,948
+and it makes no trade or wallet signature.
+

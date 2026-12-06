@@ -1,0 +1,1 @@
+The public evaluation set contains ten named Solana mints and a separate negative control for abstention. Its expected labels are explicitly marked as pre-run hypotheses; live results must be timestamped and reviewed against evidence. SolSleuth is powered by CoinGecko API, and it makes no trade or wallet signature.

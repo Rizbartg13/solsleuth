@@ -1,0 +1,1 @@
+Token pages are full of numbers, but those numbers often arrive without context or provenance. SolSleuth is an AI-agent-style due-diligence workflow for Solana tokens: it searches a name or symbol, verifies the mint, and refuses to guess when evidence is incomplete.
