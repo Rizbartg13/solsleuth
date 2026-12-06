@@ -78,11 +78,11 @@ Public repository: <https://github.com/Rizbartg13/solsleuth>. Live deployment: <
 
 ## Images
 
-Archival captures from the hosted app dated 4 Dec 2026: the BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` showed **SAFE** before v1.2; its current live result is **CAUTION**. The negative control mint `11111111111111111111111111111112` showed **ABSTAIN**. These images are not current v1.2 screenshots. Two more captures live in [`docs/screenshots/`](docs/screenshots/) without being embedded here: `04-watchlist.png` (watchlist after recheck — no sourced metric changes, zero alerts) and `05-evaluation.png` (public evaluation set — ten token cases with expected labels).
+Current capture dated 7 Dec 2026: `02-verdict.png` shows the BONK mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` as **CAUTION** on live v1.2 (largest returned pool reserve below $250,000). Archival captures from 4 Dec 2026: `01-search.png` (six same-name candidates, exact mint must be chosen), `03-raw-response.png` (expanded CoinGecko TOKEN endpoint raw response), `06-abstain.png` (negative control mint `11111111111111111111111111111112` → ABSTAIN). The BONK mint showed **SAFE** before v1.2; its current live result is **CAUTION**. Two more captures live in [`docs/screenshots/`](docs/screenshots/) without being embedded here: `04-watchlist.png` (watchlist after recheck — no sourced metric changes, zero alerts) and `05-evaluation.png` (public evaluation set — ten token cases with expected labels).
 
 ![Search results for BONK — six same-name candidates, exact mint must be chosen](docs/screenshots/01-search.png)
 
-![BONK screening outcome SAFE with coverage notes](docs/screenshots/02-verdict.png)
+![BONK screening outcome CAUTION on live v1.2 (largest returned pool reserve below $250,000)](docs/screenshots/02-verdict.png)
 
 ![Provenance — expanded CoinGecko TOKEN endpoint raw response](docs/screenshots/03-raw-response.png)
 
